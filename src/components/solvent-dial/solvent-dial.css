@@ -1,0 +1,105 @@
+/* Registered properties let the glow colors cross-fade inside gradients. */
+@property --sd-hi { syntax: "<color>"; inherits: true; initial-value: #c9d4e5; }
+@property --sd-lo { syntax: "<color>"; inherits: true; initial-value: #465064; }
+@property --sd-strength { syntax: "<number>"; inherits: true; initial-value: 0.36; }
+
+/* Transparent frameless window */
+html, body, #root { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+.sd-stage { display: grid; place-items: center; width: 100vw; height: 100vh; }
+
+.sd-root {
+  font-family: "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition:
+    --sd-hi 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    --sd-lo 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    --sd-strength 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sd-root button { font-family: inherit; cursor: pointer; }
+.sd-root button:disabled { cursor: default; }
+
+.sd-orbit { transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+
+/* Body */
+.sd-face {
+  isolation: isolate;
+  transform: translateZ(0);
+  box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.72), 0 6px 16px rgba(0, 0, 0, 0.42);
+}
+
+/* Light spilling past the rim */
+.sd-halo { box-shadow: 0 -9px 30px -9px var(--sd-hi); opacity: calc(var(--sd-strength) * 0.6); }
+
+/* Broad side-light from the rim behind the node */
+.sd-wash {
+  position: absolute; left: -30%; top: -68%; width: 160%; height: 136%;
+  background: radial-gradient(closest-side,
+    var(--sd-hi) 0%, var(--sd-hi) 14%, var(--sd-lo) 46%, transparent 100%);
+  opacity: var(--sd-strength);
+}
+
+/* Bloom centered exactly on the node (13.16% = node center, measured from the top) */
+.sd-bloom {
+  position: absolute; left: 5%; top: -31.84%; width: 90%; height: 90%;
+  background: radial-gradient(closest-side, var(--sd-hi) 0%, var(--sd-lo) 42%, transparent 100%);
+  opacity: calc(var(--sd-strength) * 0.5);
+}
+
+/* Keeps the center readout high-contrast */
+.sd-shade {
+  background: radial-gradient(circle at 50% 50%,
+    rgba(8, 8, 11, 0.7) 0%, rgba(8, 8, 11, 0.44) 30%, transparent 58%);
+}
+
+/* Fine grain: hides gradient banding on dark panels */
+.sd-grain {
+  opacity: 0.16; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.sd-glass {
+  box-shadow:
+    inset 0 0 0 4px rgba(0, 0, 0, 0.2),
+    inset 0 1px 1px rgba(255, 255, 255, 0.1),
+    inset 0 -22px 46px rgba(0, 0, 0, 0.4);
+}
+
+/* Razor-thin rims */
+.sd-ring {
+  border-radius: 50%;
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 1.7px), #000 calc(100% - 0.9px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 1.7px), #000 calc(100% - 0.9px));
+}
+.sd-ring-metal {
+  background: conic-gradient(from 305deg,
+    rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.11) 70deg, rgba(255, 255, 255, 0.07) 135deg,
+    rgba(255, 255, 255, 0.22) 190deg, rgba(255, 255, 255, 0.08) 270deg, rgba(255, 255, 255, 0.34) 360deg);
+}
+.sd-ring-lit {
+  background: conic-gradient(var(--sd-hi) 0deg, transparent 85deg, transparent 275deg, var(--sd-hi) 360deg);
+  opacity: var(--sd-strength);
+}
+
+/* Progress arc */
+.sd-progress { filter: drop-shadow(0 0 4px var(--sd-hi)) drop-shadow(0 0 10px var(--sd-hi)); }
+.sd-arc, .sd-arc-core { transition: stroke-dashoffset 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+.sd-arc { stroke: var(--sd-hi); }
+.sd-arc-core { stroke: rgba(255, 255, 255, 0.85); }
+.sd-spin { transform-box: view-box; transform-origin: 50% 50%; animation: sd-spin 1.2s linear infinite; }
+
+/* Completion */
+.sd-pulse {
+  box-shadow: inset 0 0 52px -8px rgba(52, 211, 153, 0.6), 0 0 34px -4px rgba(52, 211, 153, 0.55);
+  opacity: 0.45;
+  animation: sd-pulse 1.8s ease-in-out 3;
+}
+
+.sd-swap { animation: sd-swap 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+@keyframes sd-spin { to { transform: rotate(360deg); } }
+@keyframes sd-pulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+@keyframes sd-swap { from { opacity: 0; transform: translateY(4px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sd-root, .sd-root * { transition-duration: 0ms !important; animation: none !important; }
+}

@@ -1,0 +1,31 @@
+[package]
+name = "solvent"
+version = "0.1.0"
+description = "100% offline Windows desktop file converter overlay"
+authors = ["Solvent"]
+edition = "2021"
+
+[lib]
+name = "solvent_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png", "image-ico"] }
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-clipboard-manager = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-store = "2"
+tauri-plugin-shell = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "fs"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+image = { version = "0.25", features = ["png", "jpeg", "webp", "bmp", "ico", "tiff"] }
+lopdf = "0.34"
+docx-rs = "0.4"
+csv = "1"
+rust_xlsxwriter = "0.79"
+calamine = "0.39.0"
+
